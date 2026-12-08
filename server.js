@@ -212,6 +212,46 @@ app.post('/api/overrides', (req, res) => {
 });
 
 
+// ================= Campus SOS API =================
+
+const sosAlerts = [];
+
+// Receive emergency alerts from the Campus SOS page
+app.post('/api/sos', (req, res) => {
+  const { type, location } = req.body || {};
+
+  const alert = {
+    id: sosAlerts.length + 1,
+    type: type || 'other',
+    location: location || null,
+    time: new Date().toISOString()
+  };
+
+  sosAlerts.push(alert);
+
+  console.log('\n🚨 CAMPUS SOS ALERT 🚨');
+  console.log(alert);
+
+  res.status(201).json({
+    success: true,
+    message: 'SOS alert recorded',
+    alertId: alert.id
+  });
+});
+
+// View alerts using a private security key
+app.get('/api/sos', (req, res) => {
+  const key = process.env.SECURITY_KEY;
+
+  if (!key || req.get('x-security-key') !== key) {
+    return res.sendStatus(401);
+  }
+
+  res.json(sosAlerts);
+});
+
+// ================= End Campus SOS API =================
+
 // Student timetable service (Flask) runs locally on port 5001; expose it through this same site.
 const studentDir = path.join(__dirname, 'student_app');
 let studentProcess = null;
